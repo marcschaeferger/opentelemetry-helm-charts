@@ -13,8 +13,10 @@ If you already set `securityContext`, nothing changes.
 Otherwise, check whether any of these applies to you:
 
 - your image runs as root or as a user other than `10001`,
+- your image runs with a group other than `10001`, for example the official images before `0.121.0`, which use group `0`,
 - you set `runAsUser`, `runAsGroup`, `runAsNonRoot` or `seccompProfile` only in `podSecurityContext`: the container-level defaults now take precedence, so set these fields in `securityContext` as well,
 - your cluster assigns the user ID itself, for example OpenShift with the `restricted-v2` SCC, which rejects a fixed `runAsUser` outside the namespace's range,
+- you use `presets.logsCollection.storeCheckpoints` and rely on root's capabilities: without `DAC_OVERRIDE` the container cannot read files that only another user may read, or write to a `/var/lib/otelcol` that belongs to another user, and without `NET_BIND_SERVICE` it cannot listen on ports below 1024 on the host network,
 - a component writes to the container filesystem without a mounted volume,
 - a component needs a syscall that the `RuntimeDefault` seccomp profile blocks.
 

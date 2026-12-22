@@ -420,7 +420,18 @@ clusterRole:
     # Can be used in combination with presets that create a cluster role binding.
     name: ""
 
+# -- Security context for the collector pod. The chart sets no pod-level defaults,
+# because pod-level settings also apply to `initContainers` and `extraContainers`.
 podSecurityContext: {}
+# When `securityContext` is empty, the chart renders a restricted default for the collector container:
+# `runAsNonRoot: true`, `runAsUser: 10001` and `runAsGroup: 10001` (the user of the collector images),
+# `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `seccompProfile.type: RuntimeDefault`
+# and `capabilities.drop: [ALL]`.
+# Presets that need more access render their own default instead:
+# `presets.logsCollection.storeCheckpoints` runs the container as root (`runAsUser: 0`, `runAsGroup: 0`)
+# and keeps the other restrictions, `presets.profiling` uses the capabilities described for that preset.
+# -- Security context for the collector container. Any non-empty value replaces the chart's default
+# completely, it is not merged with it. See "Container security context" in the README for the default.
 securityContext: {}
 
 nodeSelector: {}

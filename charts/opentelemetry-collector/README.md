@@ -62,6 +62,33 @@ More info is available in the [Security Best Practices documentation](https://gi
 
 Some care must be taken when using `hostNetwork: true`, as then OpenTelemetry Collector will listen on all the addresses in the host network namespace.
 
+### Container security context
+
+When `securityContext` is empty (the default), the chart sets this security context on the collector container:
+
+```yaml
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  seccompProfile:
+    type: RuntimeDefault
+  capabilities:
+    drop:
+      - ALL
+```
+
+`10001` is the user of the collector images. Because the root filesystem is read-only, mount a volume for any component that writes to disk, for example the `file_storage` extension or the `file` exporter.
+
+Some presets need more access and get their own default instead:
+
+- `presets.logsCollection.storeCheckpoints` runs the container as root (`runAsUser: 0`, `runAsGroup: 0`) so it can write checkpoints to the `/var/lib/otelcol` host directory. The other restrictions stay in place.
+- `presets.profiling` runs as root with the capabilities, seccomp, AppArmor and SELinux settings described in the `presets.profiling` comments in `values.yaml`.
+
+If you set `securityContext`, your value replaces the chart's default completely, including the preset defaults above. It is not merged. `podSecurityContext` has no chart default, because pod-level settings also apply to `initContainers` and `extraContainers`.
+
 ## Configuration
 
 ### Default configuration
@@ -575,8 +602,8 @@ For more examples see [Examples](examples).
 | clusterRole.rules | list | `[]` |  |
 | clusterRole.clusterRoleBinding.annotations | object | `{}` | Annotations to add to the clusterRoleBinding Can be used in combination with presets that create a cluster role binding. |
 | clusterRole.clusterRoleBinding.name | string | `""` |  |
-| podSecurityContext | object | `{}` |  |
-| securityContext | object | `{}` |  |
+| podSecurityContext | object | `{}` | Security context for the collector pod. The chart sets no pod-level defaults, because pod-level settings also apply to `initContainers` and `extraContainers`. |
+| securityContext | object | `{}` | Security context for the collector container. Any non-empty value replaces the chart's default completely, it is not merged with it. See "Container security context" in the README for the default. |
 | nodeSelector | object | `{}` |  |
 | tolerations | list | `[]` |  |
 | affinity | object | `{}` |  |

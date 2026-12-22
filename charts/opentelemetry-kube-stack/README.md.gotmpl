@@ -133,6 +133,9 @@ By default, the daemonset collector will load in the daemon_scrape_configs.yaml 
 **`prometheus-node-exporter` subchart**: when installed via the top-level `nodeExporter.enabled: true` flag, the subchart creates its own `ServiceMonitor` by default.
 If a target allocator picks it up and `presets.prometheus.nodeExporter.enabled=true` or `scrape_configs_file=daemon_scrape_configs.yaml`, then node-exporter metrics are scraped twice.
 
+**Kubelet cAdvisor metrics**: with `kubelet.enabled: true` the chart creates a `ScrapeConfig` for `/metrics/cadvisor`.
+If a target allocator picks it up and `presets.prometheus.cadvisor.enabled=true` or `scrape_configs_file=daemon_scrape_configs.yaml`, then cAdvisor metrics are scraped twice. Set `kubelet.serviceMonitor.cAdvisor: false` to avoid this.
+
 ### Image versioning
 
 The appVersion of the chart is aligned to the latest image version of the operator. Images are upgraded within the chart manually by setting the image tag to the latest release of each image used. This will be the latest patch release for the chart's appVersion. example:

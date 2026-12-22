@@ -1275,8 +1275,8 @@ kubeApiServer:
 # `prometheusCR.scrapeConfigSelector` set. The ScrapeConfig resources reference the scrape class
 # named in `kubelet.serviceMonitor.scrapeClass`, which must be defined in
 # `targetAllocator.prometheusCR.scrapeClasses` and provide the service account token and CA file.
-# The bundled daemon_scrape_configs.yaml already scrapes /metrics/cadvisor. Set `kubelet.serviceMonitor.cAdvisor`
-# to false when you use both, otherwise cAdvisor metrics are collected twice.
+# The bundled daemon_scrape_configs.yaml and `presets.prometheus.cadvisor` also scrape /metrics/cadvisor. Set
+# `kubelet.serviceMonitor.cAdvisor` to false when you use one of them, otherwise cAdvisor metrics are collected twice.
 # See examples/prometheus-otel.
 # -- Component scraping the kubelet and kubelet-hosted cAdvisor through ScrapeConfig resources discovered by the target allocator
 # @default -- disabled (`enabled: false`), see [values.yaml](./values.yaml)
@@ -1299,6 +1299,7 @@ kubelet:
 
     ## Enable scraping the kubelet over https. For requirements to enable this see
     ## https://github.com/prometheus-operator/prometheus-operator/issues/926
+    ## Node discovery targets the kubelet's TLS port, so `false` only works if that port serves plain HTTP.
     ##
     https: true
 

@@ -134,7 +134,7 @@ By default, the daemonset collector will load in the daemon_scrape_configs.yaml 
 If a target allocator picks it up and `presets.prometheus.nodeExporter.enabled=true` or `scrape_configs_file=daemon_scrape_configs.yaml`, then node-exporter metrics are scraped twice.
 
 **Kubelet cAdvisor metrics**: with `kubelet.enabled: true` the chart creates a `ScrapeConfig` for `/metrics/cadvisor`.
-If a target allocator picks it up and `presets.prometheus.cadvisor.enabled=true` or `scrape_configs_file=daemon_scrape_configs.yaml`, then cAdvisor metrics are scraped twice. Set `kubelet.serviceMonitor.cAdvisor: false` to avoid this.
+If a target allocator picks it up and `presets.prometheus.cadvisor.enabled=true`, then cAdvisor metrics are scraped twice. Set `kubelet.serviceMonitor.cAdvisor: false` to avoid this.
 
 ### Image versioning
 

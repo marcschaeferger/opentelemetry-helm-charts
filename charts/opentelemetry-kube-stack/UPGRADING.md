@@ -14,7 +14,7 @@ The target allocator picks these resources up only when `prometheusCR.scrapeConf
 
 If you copied `examples/prometheus-otel/kubelet_scrape_configs.yaml` into your own chart or values, remove it from `scrape_configs_file` when you switch to the ScrapeConfig resources. Otherwise the kubelet is scraped twice.
 
-The bundled `daemon_scrape_configs.yaml` (the default `scrape_configs_file` of the `daemon` collector) and `presets.prometheus.cadvisor` also scrape `/metrics/cadvisor`. If you use one of them and let the target allocator select the ScrapeConfig resources, set `kubelet.serviceMonitor.cAdvisor: false` to avoid duplicate cAdvisor metrics.
+`presets.prometheus.cadvisor` also scrapes `/metrics/cadvisor`. If you use it and let the target allocator select the ScrapeConfig resources, set `kubelet.serviceMonitor.cAdvisor: false` to avoid duplicate cAdvisor metrics.
 
 ## 0.27.4 to 0.28.0
 

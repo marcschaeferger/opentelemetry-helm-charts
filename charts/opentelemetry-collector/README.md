@@ -69,8 +69,6 @@ When `securityContext` is empty (the default), the chart sets this security cont
 ```yaml
 securityContext:
   runAsNonRoot: true
-  runAsUser: 10001
-  runAsGroup: 10001
   allowPrivilegeEscalation: false
   readOnlyRootFilesystem: true
   seccompProfile:
@@ -80,7 +78,7 @@ securityContext:
       - ALL
 ```
 
-`10001` is the user of the collector images. Because the root filesystem is read-only, mount a volume for any component that writes to disk, for example the `file_storage` extension or the `file` exporter.
+The chart does not set a user ID. The collector images already run as `10001`, and platforms that assign the user ID themselves, such as OpenShift, can still do so. Because the root filesystem is read-only, mount a volume for any component that writes to disk, for example the `file_storage` extension or the `file` exporter.
 
 Some presets need more access and get their own default instead:
 

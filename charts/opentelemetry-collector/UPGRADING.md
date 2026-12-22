@@ -6,15 +6,15 @@ Just upgrade and enjoy.
 
 ## 0.185.0 to 0.186.0
 
-When `securityContext` is empty, the collector container now gets a restricted security context by default. It runs as the non-root user `10001` with a read-only root filesystem, the `RuntimeDefault` seccomp profile, no privilege escalation and all capabilities dropped. With `presets.logsCollection.storeCheckpoints` the container still runs as root, but the other restrictions now apply too. The `presets.profiling` defaults are unchanged. See [Container security context](README.md#container-security-context) for details.
+When `securityContext` is empty, the collector container now gets a restricted security context by default. It must run as a non-root user, with a read-only root filesystem, the `RuntimeDefault` seccomp profile, no privilege escalation and all capabilities dropped. With `presets.logsCollection.storeCheckpoints` the container still runs as root, but the other restrictions now apply too. The `presets.profiling` defaults are unchanged. See [Container security context](README.md#container-security-context) for details.
 
 If you already set `securityContext`, nothing changes.
 
 Otherwise, check whether any of these applies to you:
 
-- your image runs as root or as a user other than `10001`,
-- you set `runAsUser`, `runAsGroup`, `runAsNonRoot` or `seccompProfile` only in `podSecurityContext`: the container-level defaults now take precedence, so set these fields in `securityContext` as well,
-- your cluster assigns the user ID itself, for example OpenShift with the `restricted-v2` SCC, which rejects a fixed `runAsUser` outside the namespace's range,
+- your image runs as root, or names its user instead of using a numeric ID (the kubelet cannot verify that such a user is not root),
+- you set `podSecurityContext.runAsUser: 0`: the container no longer starts, set the user in `securityContext` instead,
+- you set `runAsNonRoot` or `seccompProfile` only in `podSecurityContext`: the container-level defaults now take precedence, so set these fields in `securityContext` as well,
 - a component writes to the container filesystem without a mounted volume,
 - a component needs a syscall that the `RuntimeDefault` seccomp profile blocks.
 

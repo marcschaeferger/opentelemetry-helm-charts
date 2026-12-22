@@ -56,8 +56,6 @@ containers:
           - ALL
       {{- else if not .Values.securityContext }}
       runAsNonRoot: true
-      runAsUser: 10001
-      runAsGroup: 10001
       allowPrivilegeEscalation: false
       readOnlyRootFilesystem: true
       seccompProfile:

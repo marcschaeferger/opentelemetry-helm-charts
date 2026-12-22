@@ -424,9 +424,8 @@ clusterRole:
 # because pod-level settings also apply to `initContainers` and `extraContainers`.
 podSecurityContext: {}
 # When `securityContext` is empty, the chart renders a restricted default for the collector container:
-# `runAsNonRoot: true`, `runAsUser: 10001` and `runAsGroup: 10001` (the user of the collector images),
-# `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `seccompProfile.type: RuntimeDefault`
-# and `capabilities.drop: [ALL]`.
+# `runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`,
+# `seccompProfile.type: RuntimeDefault` and `capabilities.drop: [ALL]`. The user ID comes from the image.
 # Presets that need more access render their own default instead:
 # `presets.logsCollection.storeCheckpoints` runs the container as root (`runAsUser: 0`, `runAsGroup: 0`)
 # and keeps the other restrictions, `presets.profiling` uses the capabilities described for that preset.

@@ -15,6 +15,7 @@ Otherwise, check whether any of these applies to you:
 - your image runs as root, or names its user instead of using a numeric ID (the kubelet cannot verify that such a user is not root),
 - you set `podSecurityContext.runAsUser: 0`: the container no longer starts, set the user in `securityContext` instead,
 - you set `runAsNonRoot` or `seccompProfile` only in `podSecurityContext`: the container-level defaults now take precedence, so set these fields in `securityContext` as well,
+- you use `presets.logsCollection.storeCheckpoints` and rely on root's capabilities: without `DAC_OVERRIDE` the container cannot read files that only another user may read, or write to a `/var/lib/otelcol` that belongs to another user, and without `NET_BIND_SERVICE` it cannot listen on ports below 1024 on the host network,
 - a component writes to the container filesystem without a mounted volume,
 - a component needs a syscall that the `RuntimeDefault` seccomp profile blocks.
 

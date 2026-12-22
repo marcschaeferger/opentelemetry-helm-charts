@@ -8,7 +8,7 @@ metadata:
   labels:
     app.kubernetes.io/managed-by: "Helm"
     app.kubernetes.io/version: "0.162.0"
-    helm.sh/chart: "opentelemetry-kube-stack-0.29.1"
+    helm.sh/chart: "opentelemetry-kube-stack-0.30.0"
     release: "example"    
     otel-collector-type: daemonset-example
 spec:
@@ -89,6 +89,14 @@ spec:
     prometheusCR:
       enabled: true
       podMonitorSelector: {}
+      scrapeClasses:
+      - authorization:
+          credentialsFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+          type: Bearer
+        name: kubelet
+        tlsConfig:
+          caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+      scrapeConfigSelector: {}
       scrapeInterval: 30s
       serviceMonitorSelector: {}
   env:

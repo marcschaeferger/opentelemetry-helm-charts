@@ -310,6 +310,13 @@ defaultCRConfig:
   #   scrapeConfigSelector:
   #     key1: value1
   #     key2: value2
+  #   # Scrape classes that ServiceMonitors, PodMonitors, Probes and ScrapeConfigs can reference
+  #   scrapeClasses:
+  #     - name: kubelet
+  #       authorization:
+  #         credentialsFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+  #       tlsConfig:
+  #         caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
   #   # List of namespaces to allow for scraping
   #   allowNamespaces:
   #     - namespace-1
@@ -1264,9 +1271,14 @@ kubeApiServer:
     additionalLabels: {}
     #  foo: bar
 
-# -- Component scraping the kubelet and kubelet-hosted cAdvisor
-# the configuration for this is currently only in kubelet_scrape_configs.yaml
-# This is because kubelet doesn't have a service and can only be scraped manually.
+# Requires `kubernetesServiceMonitors.enabled`, the ScrapeConfig CRD and a target allocator with
+# `prometheusCR.scrapeConfigSelector` set. The ScrapeConfig resources reference the scrape class
+# named in `kubelet.serviceMonitor.scrapeClass`, which must be defined in
+# `targetAllocator.prometheusCR.scrapeClasses` and provide the service account token and CA file.
+# The bundled daemon_scrape_configs.yaml already scrapes /metrics/cadvisor. Set `kubelet.serviceMonitor.cAdvisor`
+# to false when you use both, otherwise cAdvisor metrics are collected twice.
+# See examples/prometheus-otel.
+# -- Component scraping the kubelet and kubelet-hosted cAdvisor through ScrapeConfig resources discovered by the target allocator
 # @default -- disabled (`enabled: false`), see [values.yaml](./values.yaml)
 kubelet:
   enabled: false
@@ -1297,6 +1309,19 @@ kubelet:
     ## Enable scraping /metrics/probes from kubelet's service
     ##
     probes: true
+
+    ## Skip verification of the kubelet serving certificate.
+    ##
+    insecureSkipVerify: true
+
+    ## Name of the target allocator scrape class that sets the bearer token file and CA file.
+    ## Must be defined in targetAllocator.prometheusCR.scrapeClasses.
+    ##
+    scrapeClass: kubelet
+
+    ## Additional labels
+    ##
+    additionalLabels: {}
 
 # -- Component scraping the kube controller manager
 # @default -- disabled (`enabled: false`), see [values.yaml](./values.yaml)

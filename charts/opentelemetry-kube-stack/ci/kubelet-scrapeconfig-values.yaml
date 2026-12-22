@@ -1,0 +1,20 @@
+kubernetesServiceMonitors:
+  enabled: true
+kubelet:
+  enabled: true
+collectors:
+  daemon:
+    scrape_configs_file: ""
+    targetAllocator:
+      enabled: true
+      allocationStrategy: per-node
+      prometheusCR:
+        enabled: true
+        scrapeConfigSelector: {}
+        scrapeClasses:
+          - name: kubelet
+            authorization:
+              type: Bearer
+              credentialsFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+            tlsConfig:
+              caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt

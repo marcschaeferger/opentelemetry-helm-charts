@@ -441,7 +441,7 @@ When using this chart as a subchart, you may want to unset certain default value
 | opAMPBridge.clusterRole.rules | list | `[]` | Rules for the bridge cluster role |
 | kubernetesServiceMonitors | object | `{"enabled":false,"ignoreNamespaceSelectors":false}` | Flag to disable all the kubernetes component scrapers  |
 | kubeApiServer | object | disabled (`enabled: false`), see [values.yaml](./values.yaml) | Component scraping the kube api server |
-| kubelet | object | disabled (`enabled: false`), see [values.yaml](./values.yaml) | Component scraping the kubelet and kubelet-hosted cAdvisor the configuration for this is currently only in kubelet_scrape_configs.yaml This is because kubelet doesn't have a service and can only be scraped manually. |
+| kubelet | object | disabled (`enabled: false`), see [values.yaml](./values.yaml) | Component scraping the kubelet and kubelet-hosted cAdvisor through ScrapeConfig resources discovered by the target allocator |
 | kubeControllerManager | object | disabled (`enabled: false`), see [values.yaml](./values.yaml) | Component scraping the kube controller manager |
 | coreDns | object | disabled (`enabled: false`), see [values.yaml](./values.yaml) | Component scraping coreDns. Use either this or kubeDns |
 | kubeDns | object | disabled (`enabled: false`), see [values.yaml](./values.yaml) | Component scraping kubeDns. Use either this or coreDns |

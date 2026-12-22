@@ -2109,6 +2109,13 @@
         "scrapeConfigSelector": {
           "$ref": "#/$defs/LabelSelector"
         },
+        "scrapeClasses": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "Scrape classes that ServiceMonitors, PodMonitors, Probes and ScrapeConfigs can reference"
+        },
         "allowNamespaces": {
           "type": "array",
           "items": {
@@ -4113,6 +4120,18 @@
         },
         "probes": {
           "type": "boolean"
+        },
+        "insecureSkipVerify": {
+          "type": "boolean"
+        },
+        "scrapeClass": {
+          "type": "string"
+        },
+        "additionalLabels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "required": [

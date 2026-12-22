@@ -1,0 +1,76 @@
+{{- if and .Values.kubelet.enabled .Values.kubernetesServiceMonitors.enabled }}
+{{- $endpoints := list (dict "suffix" "" "path" "/metrics" "enabled" true) (dict "suffix" "-cadvisor" "path" "/metrics/cadvisor" "enabled" .Values.kubelet.serviceMonitor.cAdvisor) (dict "suffix" "-probes" "path" "/metrics/probes" "enabled" .Values.kubelet.serviceMonitor.probes) }}
+{{- range $endpoints }}
+{{- if .enabled }}
+---
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: {{ template "opentelemetry-kube-stack.fullname" $ }}-kubelet{{ .suffix }}
+  namespace: {{ template "opentelemetry-kube-stack.namespace" $ }}
+  labels:
+    app: {{ template "opentelemetry-kube-stack.name" $ }}-kubelet
+  {{- with $.Values.kubelet.serviceMonitor.additionalLabels }}
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+{{ include "opentelemetry-kube-stack.labels" $ | indent 4 }}
+spec:
+  {{- with $.Values.kubelet.serviceMonitor.scrapeClass }}
+  scrapeClass: {{ . }}
+  {{- end }}
+  jobName: kubelet
+  kubernetesSDConfigs:
+  - role: Node
+  metricsPath: {{ .path }}
+  honorLabels: {{ $.Values.kubelet.serviceMonitor.honorLabels }}
+  honorTimestamps: {{ $.Values.kubelet.serviceMonitor.honorTimestamps }}
+  {{- with $.Values.kubelet.serviceMonitor.interval }}
+  scrapeInterval: {{ . }}
+  {{- end }}
+  {{- if $.Values.kubelet.serviceMonitor.https }}
+  scheme: HTTPS
+  tlsConfig:
+    insecureSkipVerify: {{ $.Values.kubelet.serviceMonitor.insecureSkipVerify }}
+  {{- else }}
+  scheme: HTTP
+  {{- end }}
+  relabelings:
+  - sourceLabels:
+    - __meta_kubernetes_node_name
+    targetLabel: node
+  - targetLabel: endpoint
+    replacement: https-metrics
+  - sourceLabels:
+    - __metrics_path__
+    targetLabel: metrics_path
+  {{- if eq .suffix "-cadvisor" }}
+  metricRelabelings:
+  - action: drop
+    regex: container_cpu_(cfs_throttled_seconds_total|load_average_10s|system_seconds_total|user_seconds_total)
+    sourceLabels:
+    - __name__
+  - action: drop
+    regex: container_fs_(io_current|io_time_seconds_total|io_time_weighted_seconds_total|reads_merged_total|sector_reads_total|sector_writes_total|writes_merged_total)
+    sourceLabels:
+    - __name__
+  - action: drop
+    regex: container_memory_(mapped_file|swap)
+    sourceLabels:
+    - __name__
+  - action: drop
+    regex: container_(file_descriptors|tasks_state|threads_max)
+    sourceLabels:
+    - __name__
+  - action: drop
+    regex: container_spec.*
+    sourceLabels:
+    - __name__
+  - action: drop
+    regex: .+;
+    sourceLabels:
+    - id
+    - pod
+  {{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

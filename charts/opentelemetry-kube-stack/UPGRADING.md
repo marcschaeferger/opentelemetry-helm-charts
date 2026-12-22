@@ -1,5 +1,15 @@
 # Upgrade guidelines
 
+## 0.29.1 to 0.30.0
+
+With `kubelet.enabled: true` and `kubernetesServiceMonitors.enabled: true`, the chart now creates `ScrapeConfig` resources (`monitoring.coreos.com/v1alpha1`) for the kubelet `/metrics`, `/metrics/cadvisor` and `/metrics/probes` endpoints. The ScrapeConfig CRD must exist in the cluster. The chart installs it when `crds.installPrometheus` is `true`.
+
+The target allocator picks these resources up only when `prometheusCR.scrapeConfigSelector` selects them and the scrape class named in `kubelet.serviceMonitor.scrapeClass` (default `kubelet`) is defined in `prometheusCR.scrapeClasses`. See `examples/prometheus-otel/values.yaml`.
+
+If you copied `examples/prometheus-otel/kubelet_scrape_configs.yaml` into your own chart or values, remove it from `scrape_configs_file` when you switch to the ScrapeConfig resources. Otherwise the kubelet is scraped twice.
+
+The bundled `daemon_scrape_configs.yaml` (the default `scrape_configs_file` of the `daemon` collector) also scrapes `/metrics/cadvisor`. If you keep it and let the target allocator select the ScrapeConfig resources, set `kubelet.serviceMonitor.cAdvisor: false` to avoid duplicate cAdvisor metrics.
+
 ## 0.27.4 to 0.28.0
 
 The `kubernetesAttributes` preset now extracts `container.image.tags` instead of `container.image.tag`. `container.image.tags` is a list, not a string. If your queries or dashboards read `container.image.tag`, update them.

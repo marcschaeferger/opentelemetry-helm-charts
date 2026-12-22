@@ -1,0 +1,125 @@
+---
+# Source: opentelemetry-kube-stack/templates/exporters/kubelet/scrapeconfig.yaml
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: example-kubelet
+  namespace: default
+  labels:
+    app: opentelemetry-kube-stack-kubelet
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/version: "0.162.0"
+    helm.sh/chart: "opentelemetry-kube-stack-0.30.0"
+    release: "example"
+spec:
+  scrapeClass: kubelet
+  jobName: kubelet
+  kubernetesSDConfigs:
+  - role: Node
+  metricsPath: /metrics
+  honorLabels: true
+  honorTimestamps: true
+  scheme: HTTPS
+  tlsConfig:
+    insecureSkipVerify: true
+  relabelings:
+  - sourceLabels:
+    - __meta_kubernetes_node_name
+    targetLabel: node
+  - targetLabel: endpoint
+    replacement: https-metrics
+  - sourceLabels:
+    - __metrics_path__
+    targetLabel: metrics_path
+---
+# Source: opentelemetry-kube-stack/templates/exporters/kubelet/scrapeconfig.yaml
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: example-kubelet-cadvisor
+  namespace: default
+  labels:
+    app: opentelemetry-kube-stack-kubelet
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/version: "0.162.0"
+    helm.sh/chart: "opentelemetry-kube-stack-0.30.0"
+    release: "example"
+spec:
+  scrapeClass: kubelet
+  jobName: kubelet
+  kubernetesSDConfigs:
+  - role: Node
+  metricsPath: /metrics/cadvisor
+  honorLabels: true
+  honorTimestamps: true
+  scheme: HTTPS
+  tlsConfig:
+    insecureSkipVerify: true
+  relabelings:
+  - sourceLabels:
+    - __meta_kubernetes_node_name
+    targetLabel: node
+  - targetLabel: endpoint
+    replacement: https-metrics
+  - sourceLabels:
+    - __metrics_path__
+    targetLabel: metrics_path
+  metricRelabelings:
+  - action: drop
+    regex: container_cpu_(cfs_throttled_seconds_total|load_average_10s|system_seconds_total|user_seconds_total)
+    sourceLabels:
+    - __name__
+  - action: drop
+    regex: container_fs_(io_current|io_time_seconds_total|io_time_weighted_seconds_total|reads_merged_total|sector_reads_total|sector_writes_total|writes_merged_total)
+    sourceLabels:
+    - __name__
+  - action: drop
+    regex: container_memory_(mapped_file|swap)
+    sourceLabels:
+    - __name__
+  - action: drop
+    regex: container_(file_descriptors|tasks_state|threads_max)
+    sourceLabels:
+    - __name__
+  - action: drop
+    regex: container_spec.*
+    sourceLabels:
+    - __name__
+  - action: drop
+    regex: .+;
+    sourceLabels:
+    - id
+    - pod
+---
+# Source: opentelemetry-kube-stack/templates/exporters/kubelet/scrapeconfig.yaml
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: example-kubelet-probes
+  namespace: default
+  labels:
+    app: opentelemetry-kube-stack-kubelet
+    app.kubernetes.io/managed-by: "Helm"
+    app.kubernetes.io/version: "0.162.0"
+    helm.sh/chart: "opentelemetry-kube-stack-0.30.0"
+    release: "example"
+spec:
+  scrapeClass: kubelet
+  jobName: kubelet
+  kubernetesSDConfigs:
+  - role: Node
+  metricsPath: /metrics/probes
+  honorLabels: true
+  honorTimestamps: true
+  scheme: HTTPS
+  tlsConfig:
+    insecureSkipVerify: true
+  relabelings:
+  - sourceLabels:
+    - __meta_kubernetes_node_name
+    targetLabel: node
+  - targetLabel: endpoint
+    replacement: https-metrics
+  - sourceLabels:
+    - __metrics_path__
+    targetLabel: metrics_path

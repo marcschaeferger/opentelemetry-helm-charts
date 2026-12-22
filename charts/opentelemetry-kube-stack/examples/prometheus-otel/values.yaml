@@ -2,8 +2,8 @@ clusterName: demo
 collectors:
   daemon:
     enabled: true
-    # because this file is inside the examples folder, we need to reference it directly.
-    scrape_configs_file: "examples/prometheus-otel/kubelet_scrape_configs.yaml"
+    # kubelet metrics are scraped through ScrapeConfig resources discovered by the target allocator.
+    scrape_configs_file: ""
     # Adding an additional label for this collctor.
     labels:
       otel-collector-type: daemonset-example
@@ -16,6 +16,14 @@ collectors:
         podMonitorSelector: {}
         scrapeInterval: "30s"
         serviceMonitorSelector: {}
+        scrapeConfigSelector: {}
+        scrapeClasses:
+          - name: kubelet
+            authorization:
+              type: Bearer
+              credentialsFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+            tlsConfig:
+              caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
     config:
       exporters:
         otlp:
